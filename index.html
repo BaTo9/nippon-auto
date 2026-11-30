@@ -244,8 +244,7 @@
       .drawer-close{ width:42px; height:42px; flex:none; border-radius:50%; border:1px solid var(--line2); background:var(--panel); color:var(--text); font-size:17px; cursor:pointer; display:grid; place-items:center; padding:0; }
       .drawer-close:hover{ border-color:var(--accent); color:var(--accent); }
       .drawer-nav{ display:flex; flex-direction:column; margin-top:14px; }
-      .drawer-nav a{ text-decoration:none; font-weight:700; font-size:17.5px; color:var(--text); padding:15px 4px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px; transition:color .2s; }
-      .drawer-nav a::after{ content:"→"; color:var(--accent); font-size:15px; }
+      .drawer-nav a{ text-decoration:none; font-weight:700; font-size:17.5px; color:var(--text); padding:15px 4px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; transition:color .2s; }
       .drawer-nav a:hover{ color:var(--accent); }
       .drawer-foot{ margin-top:auto; padding-top:26px; display:grid; gap:14px; }
       .drawer-foot .btn{ width:100%; }
@@ -262,11 +261,12 @@
         footer{ padding-bottom:calc(102px + env(safe-area-inset-bottom)); }
       }
 
-      /* ---------- Go to bottom button ---------- */
-      .go-bottom{ position:fixed; right:20px; bottom:24px; z-index:80; display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:#03130a; border:0; cursor:pointer; font:800 14px var(--font); padding:12px 18px; border-radius:999px; box-shadow:0 10px 26px rgba(0,230,118,.35); transition:background .2s; }
-      .go-bottom svg{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
-      .go-bottom:hover{ background:var(--accent-d); }
-      @media(max-width:899px){ .go-bottom{ right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); } }
+      /* ---------- Back to top button ---------- */
+      .go-top{ position:fixed; right:20px; bottom:24px; z-index:80; display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:#03130a; border:0; cursor:pointer; font:800 14px var(--font); padding:12px 18px; border-radius:999px; box-shadow:0 10px 26px rgba(0,230,118,.35); opacity:0; visibility:hidden; transform:translateY(12px); pointer-events:none; transition:opacity .3s ease, transform .3s ease, visibility 0s linear .3s, background .2s; }
+      .go-top.visible{ opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .3s ease, transform .3s ease, visibility 0s, background .2s; }
+      .go-top svg{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+      .go-top:hover{ background:var(--accent-d); }
+      @media(max-width:899px){ .go-top{ right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); } }
 
       /* ---------- Scroll reveal ---------- */
       .rv{ opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.3,1); }
@@ -275,7 +275,7 @@
         html{ scroll-behavior:auto; }
         .rv{ opacity:1; transform:none; transition:none; }
         .card,.card-img img{ transition:none; }
-        .drawer,.drawer-back,.go-bottom,.burger span{ transition:none; }
+        .drawer,.drawer-back,.go-top,.burger span{ transition:none; }
       }
     </style>
   </head>
@@ -636,8 +636,8 @@
       <a href="#order" data-tab="order"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 2z"/></svg><span data-i18n="navContact">Холбоо барих</span></a>
     </nav>
 
-    <!-- GO TO BOTTOM -->
-    <button type="button" class="go-bottom" id="goBottomBtn" aria-label="Доош очих"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="m6 9 6 6 6-6"/><path d="M5 21h14"/></svg><span data-i18n="goBottom">Доош очих</span></button>
+    <!-- BACK TO TOP -->
+    <button type="button" class="go-top" id="goTopBtn" aria-label="Дээш очих" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 21V10"/><path d="m6 15 6-6 6 6"/><path d="M5 3h14"/></svg><span data-i18n="goTop">Дээш очих</span></button>
 
     <!-- DETAIL MODAL -->
     <div class="modal-back" id="modalBack">
@@ -703,7 +703,7 @@
        ================================================================ */
     var T = {
     mn: {
-      logoSub:"Японоос машин импорт", navCars:"Машинууд", navHow:"Хэрхэн ажилладаг вэ", navPay:"Төлбөр", navWhy:"Яагаад бид", navReviews:"Сэтгэгдэл", navContact:"Холбоо барих", navHome:"Нүүр", navCalc:"Тооцоолуур", goBottom:"Доош очих", menuLabel:"Цэс нээх", closeLabel:"Хаах",
+      logoSub:"Японоос машин импорт", navCars:"Машинууд", navHow:"Хэрхэн ажилладаг вэ", navPay:"Төлбөр", navWhy:"Яагаад бид", navReviews:"Сэтгэгдэл", navContact:"Холбоо барих", navHome:"Нүүр", navCalc:"Тооцоолуур", goTop:"Дээш очих", menuLabel:"Цэс нээх", closeLabel:"Хаах",
       heroTag:"Япон улсаас шууд импорт",
       heroLead:"Японы автомашины аукционоос шалгагдсан, гүйлт нь баталгаатай хуучин автомашиныг зуучлагчгүйгээр, ил тод үнээр Улаанбаатар хотод хүлээлгэн өгнө.",
       heroBtnCars:"Машин хайх", heroBtnCalc:"Лизингийн тооцоолуур",
@@ -756,7 +756,7 @@
       footAbout:"Японы автомашины аукционоос чанартай хуучин автомашиныг шууд, ил тод нөхцөлөөр импортлон хүргэдэг байгууллага.", footNav:"Цэс", footRights:"Бүх эрх хуулиар хамгаалагдсан.", footNote:"Үнэ болон нөхцөл нь гэрээ байгуулах үеийн байдлаар эцэслэн тогтоогдоно."
     },
     en: {
-      logoSub:"Car import from Japan", navCars:"Cars", navHow:"How it works", navPay:"Payment", navWhy:"Why us", navReviews:"Reviews", navContact:"Contact us", navHome:"Home", navCalc:"Calculator", goBottom:"Go to bottom", menuLabel:"Open menu", closeLabel:"Close",
+      logoSub:"Car import from Japan", navCars:"Cars", navHow:"How it works", navPay:"Payment", navWhy:"Why us", navReviews:"Reviews", navContact:"Contact us", navHome:"Home", navCalc:"Calculator", goTop:"Back to top", menuLabel:"Open menu", closeLabel:"Close",
       heroTag:"Direct import from Japan",
       heroLead:"Carefully inspected used cars from Japanese auto auctions, with verified mileage, delivered to you in Ulaanbaatar at a transparent price with no middlemen.",
       heroBtnCars:"Browse cars", heroBtnCalc:"Leasing calculator",
@@ -809,7 +809,7 @@
       footAbout:"A company importing quality used cars directly from Japanese auto auctions on transparent terms.", footNav:"Menu", footRights:"All rights reserved.", footNote:"Prices and terms are finalised as of the date the contract is signed."
     },
     jp: {
-      logoSub:"日本からの中古車輸入", navCars:"在庫車両", navHow:"ご利用の流れ", navPay:"お支払い", navWhy:"選ばれる理由", navReviews:"お客様の声", navContact:"お問い合わせ", navHome:"ホーム", navCalc:"計算機", goBottom:"一番下へ", menuLabel:"メニューを開く", closeLabel:"閉じる",
+      logoSub:"日本からの中古車輸入", navCars:"在庫車両", navHow:"ご利用の流れ", navPay:"お支払い", navWhy:"選ばれる理由", navReviews:"お客様の声", navContact:"お問い合わせ", navHome:"ホーム", navCalc:"計算機", goTop:"トップへ戻る", menuLabel:"メニューを開く", closeLabel:"閉じる",
       heroTag:"日本から直接輸入",
       heroLead:"日本のオートオークションで厳選され、走行距離が確認された中古車を、仲介者なしの透明な価格でウランバートルまでお届けします。",
       heroBtnCars:"車を探す", heroBtnCalc:"リース計算機",
@@ -1083,7 +1083,7 @@
         var dp = $("drawerPhone"); if(dp){ dp.textContent = CONFIG.company.phoneDisplay; dp.href = "tel:" + CONFIG.company.phoneHref; }
         $("burgerBtn").setAttribute("aria-label", t("menuLabel"));
         $("drawerClose").setAttribute("aria-label", t("closeLabel"));
-        $("goBottomBtn").setAttribute("aria-label", t("goBottom"));
+        $("goTopBtn").setAttribute("aria-label", t("goTop"));
         document.querySelectorAll(".lang-switch button").forEach(function(b){
           b.classList.toggle("active", b.getAttribute("data-lang") === lang);
         });
@@ -1164,9 +1164,9 @@
         a.addEventListener("click", closeDrawer);
       });
 
-      /* ---------- Bottom nav scroll-spy + Go to bottom ---------- */
+      /* ---------- Bottom nav scroll-spy + Back to top ---------- */
       var tabLinks = document.querySelectorAll(".tabbar a[data-tab]");
-      var goBtn = $("goBottomBtn");
+      var goBtn = $("goTopBtn");
       var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       function spyTabs(){
         var y = window.scrollY + window.innerHeight * 0.4, cur = "top";
@@ -1178,6 +1178,10 @@
       }
       function updateGoBtn(){
         spyTabs();
+        var show = window.scrollY > 400;
+        goBtn.classList.toggle("visible", show);
+        goBtn.setAttribute("aria-hidden", show ? "false" : "true");
+        goBtn.tabIndex = show ? 0 : -1;
       }
       var ticking = false;
       window.addEventListener("scroll", function(){
@@ -1185,7 +1189,7 @@
       }, { passive: true });
       window.addEventListener("resize", updateGoBtn);
       goBtn.addEventListener("click", function(){
-        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+        window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
       });
 
       /* ---------- Init ---------- */
